@@ -40,6 +40,8 @@ a phase completes or a significant capability changes.
   parser availability and automation status.
 - `whaleum config show|validate|edit|reset`.
 - Tests: 25 passing (5 test files), including CLI integration against the built binary.
+- Git repository initialized with a baseline commit; pushed to the private GitHub
+  repository `Tavexis/whaleum`. A private push should follow each completed version/phase.
 
 ## Active tasks
 
@@ -51,7 +53,6 @@ a phase completes or a significant capability changes.
 2. Phase 2: Tree-sitter integration and language adapters for symbol/import extraction.
 3. Phase 2: symbol, location and dependency-edge persistence; graph queries.
 4. Phase 2: incremental indexing, filesystem change detection and index consistency checks.
-5. Git repository initialization and baseline commit (in progress with this status update).
 
 ## Known defects
 
