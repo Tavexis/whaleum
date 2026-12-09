@@ -1,22 +1,20 @@
 # Contributing to Whaleum
 
-Thank you for considering a contribution. Whaleum is a deterministic, local-first developer
+!!!Thank you for considering a contribution!!!. Whaleum is a deterministic, local-first developer
 intelligence tool. Contributions must preserve those properties.
 
 ## Ground rules
 
-1. **No AI.** Do not add LLMs, ML inference, embeddings, vector databases, generative
-   features or external AI services — not even as optional dependencies.
-2. **No fabricated functionality.** Do not register commands, screens or flags that are not
+1. **No fabricated functionality.** Do not register commands, screens or flags that are not
    connected to real analysis. Unsupported capabilities must be reported as unsupported.
-3. **No hidden network access.** Whaleum must work fully offline. Do not add telemetry,
+2. **No hidden network access.** Whaleum must work fully offline. Do not add telemetry,
    analytics or silent network calls.
-4. **Evidence over guesses.** Every analytical output must be traceable to project data and
+3. **Evidence over guesses.** Every analytical output must be traceable to project data and
    documented methodology. Distinguish verified facts from heuristics.
-5. **Keep it modular.** Respect the module boundaries described in
+4. **Keep it modular.** Respect the module boundaries described in
    [docs/architecture/overview.md](docs/architecture/overview.md). Keep database access behind
    repositories, business logic independent of the terminal, and integrations behind adapters.
-6. **No unrequested features.** Do not silently expand scope beyond the specification.
+5. **No unrequested features.** Do not silently expand scope beyond the specification.
 
 ## Development setup
 
