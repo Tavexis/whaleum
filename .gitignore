@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.whaleum/
+*.log
+*.tsbuildinfo
+.DS_Store
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+tmp/
+temp/
