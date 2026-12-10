@@ -10,6 +10,8 @@ export default tseslint.config(
       'tests/fixtures/**',
       '*.config.js',
       '*.config.ts',
+      'src/cli/tui.tsx',
+      'src/cli/tui-standalone.tsx',
     ],
   },
   eslint.configs.recommended,

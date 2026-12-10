@@ -154,6 +154,70 @@ Print Whaleum, Node.js, platform and SQLite runtime information.
 whaleum version [--json] [--no-color]
 ```
 
+## `whaleum map`
+
+Show project structure, language breakdown, and genome index summary: file counts by kind,
+source/test/docs directories, manifests, package managers, build systems, frameworks, and
+per-language parse status with symbol and dependency counts.
+
+```
+whaleum map [--root <path>] [--json] [--no-color] [--verbose]
+```
+
+## `whaleum symbols`
+
+Show project symbol index summary and language breakdown: total symbols, total dependencies,
+parsed/unsupported/failed file counts, and per-language symbol and dependency counts.
+
+```
+whaleum symbols [--root <path>] [--json] [--no-color] [--verbose]
+```
+
+## `whaleum dependencies`
+
+Show project dependency graph summary and language breakdown: total dependencies, total
+symbols, parsed/unsupported/failed file counts, and per-language symbol and dependency counts.
+
+```
+whaleum dependencies [--root <path>] [--json] [--no-color] [--verbose]
+```
+
+## `whaleum index`
+
+Incrementally update the genome index: parses changed files based on content hashes,
+retries previously failed parses, cleans removed files, and updates symbol/dependency
+tables. Reports per-language counts of parsed/unchanged/unsupported/failed files.
+
+```
+whaleum index [--root <path>] [--json] [--no-color] [--verbose]
+```
+
+## `whaleum reindex`
+
+Fully rebuild the genome index from scratch: clears all symbols, dependencies, and parse
+state, then reparses every source/test file. Useful after parser upgrades or to recover
+from corruption.
+
+```
+whaleum reindex [--root <path>] [--json] [--no-color] [--verbose]
+```
+
+## `whaleum ui` (standalone)
+
+Launch the interactive terminal UI (TUI) with a sidebar for command navigation and a main pane for command output. The TUI is provided as a standalone entry point because it requires a proper TTY and has optional dependencies.
+
+```
+npx tsx src/cli/tui-standalone.tsx [--root <path>]
+```
+
+Or build and run directly:
+```
+pnpm build:tui
+node dist/tui.js --root <path>
+```
+
+Requires a proper terminal (TTY) for interactive input. Does not work in pipes or non-interactive environments.
+
 ## Help and version flags
 
 ```
@@ -165,7 +229,7 @@ whaleum help <command>
 ## Not implemented (deliberately absent)
 
 The following command families from the product specification are **not registered** because
-their systems are not implemented: `map`, `symbols`, `dependencies`, `index`, `reindex`,
-`impact`, `cycles`, `coupling`, `affected-tests`, `learn`, `metrics`, `baseline`, `anomalies`,
-`trends`, `rules`, `compare`, `experiment`, `profile`, `benchmark`, `optimize`, `performance`,
-`complexity`, `duplication`, `history`, `timeline`, `monitor`, `automation`, `ui`, `dashboard`.
+their systems are not implemented: `impact`, `cycles`, `coupling`, `affected-tests`,
+`learn`, `metrics`, `baseline`, `anomalies`, `trends`, `rules`, `compare`, `experiment`,
+`profile`, `benchmark`, `optimize`, `performance`, `complexity`, `duplication`, `history`,
+`timeline`, `monitor`, `automation`, `ui`, `dashboard`.

@@ -5,13 +5,12 @@ lists what the current release does and does not do.
 
 ## Analysis depth
 
-- **Inventory only.** Whaleum counts, classifies and hashes files; it detects languages,
-  manifests, package managers, build systems and frameworks from file names and manifests.
-- **No parsing.** There is no Tree-sitter integration, no ASTs, no symbol extraction, no
-  import/export/reference extraction and no call analysis.
-- **No dependency graph.** `map`, `symbols`, `dependencies`, `cycles` and `coupling` do not
-  exist.
-- **No impact analysis.** `impact` and `affected-tests` do not exist.
+- **Syntax-level analysis for 9 languages.** Whaleum parses TypeScript, TSX, JavaScript,
+  Python, Go, Rust, Java, C, C++ with Tree-sitter and extracts symbols (functions, classes,
+  methods, interfaces, types, etc.) and imports/exports/includes/uses/requires with
+  deterministic resolution.
+- **No semantic analysis.** No type resolution, no call graphs, no reference graphs, no
+  control-flow analysis. `impact`, `cycles`, `coupling`, `affected-tests` do not exist.
 - **No intelligence layer.** No metrics collection, baselines, anomaly detection, trends or
   rules; `learn`, `metrics`, `baseline`, `anomalies`, `trends` and `rules` do not exist.
 - **No experiments.** No worktree management, comparison or merge workflows.
@@ -22,6 +21,8 @@ lists what the current release does and does not do.
 - **No TUI.** `ui` and `dashboard` do not exist.
 - **No export formats.** Only JSON CLI envelopes are available; CSV and report exports do not
   exist.
+- **Incremental indexing works.** `whaleum index` updates changed files; `whaleum reindex`
+  rebuilds from scratch. No filesystem watching or background indexing.
 
 ## Detection accuracy
 
@@ -41,7 +42,6 @@ lists what the current release does and does not do.
   followed; visited-directory cycles are skipped.
 - Unreadable files and directories are skipped with recorded reasons rather than failing the
   whole scan.
-- Scanning is currently full-scan only; no incremental indexing or filesystem watching exists.
 - Compressed archives, databases and other binary payloads are inventoried, not decoded.
 
 ## Platform and environment
