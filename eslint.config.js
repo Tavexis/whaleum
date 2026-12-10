@@ -12,6 +12,7 @@ export default tseslint.config(
       '*.config.ts',
       'src/cli/tui.tsx',
       'src/cli/tui-standalone.tsx',
+      'src/cli/tui-opentui.ts',
     ],
   },
   eslint.configs.recommended,
