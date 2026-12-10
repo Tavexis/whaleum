@@ -15,12 +15,13 @@ import { createDefaultProjectConfig, type ProjectConfig } from '../core/configur
 import { probeGit, type GitProbe } from '../core/git/probe.js';
 import { createLogger } from '../core/logging/logger.js';
 import { scanProject, type ScanSummary } from '../core/genome/scanner.js';
+import { indexGenome, type GenomeIndexSummary } from '../core/genome/parsing/indexer.js';
 import { MIGRATIONS } from '../database/migrations/index.js';
 import { migrate } from '../database/migrator.js';
 import { WhaleumDatabase } from '../database/connection.js';
 import { EventRepository } from '../database/repositories/events.js';
 import { ProjectRepository, type ProjectRecord } from '../database/repositories/projects.js';
-import { AlreadyInitializedError, IoError } from '../shared/errors.js';
+import { AlreadyInitializedError, IoError, UnsupportedError } from '../shared/errors.js';
 import {
   ensureDirectory,
   projectIdForRoot,
@@ -45,6 +46,8 @@ export interface InitializeProjectResult {
   project: ProjectRecord;
   git: GitProbe;
   scan: ScanSummary;
+  genome: GenomeIndexSummary | null;
+  genomeWarning: string | null;
 }
 
 export async function initializeProject(
@@ -118,6 +121,25 @@ export async function initializeProject(
       dataDir: storage.dataDir,
     });
 
+    let genome: GenomeIndexSummary | null = null;
+    let genomeWarning: string | null = null;
+    try {
+      genome = await indexGenome({
+        root,
+        projectId,
+        database,
+        mode: 'full',
+        logger,
+      });
+    } catch (error) {
+      if (error instanceof UnsupportedError) {
+        genomeWarning = `Semantic indexing skipped: ${error.message}. Run 'whaleum doctor' for details.`;
+        logger.warn({ err: error }, 'genome indexing unavailable during init');
+      } else {
+        throw error;
+      }
+    }
+
     events.record({
       projectId,
       type: 'project.initialized',
@@ -136,6 +158,8 @@ export async function initializeProject(
       project: projectAfterScan,
       git,
       scan,
+      genome,
+      genomeWarning,
     };
   } catch (error) {
     database?.close();

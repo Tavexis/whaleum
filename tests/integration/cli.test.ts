@@ -46,6 +46,12 @@ interface InspectData {
   };
   frameworks: Array<{ name: string }>;
   analysis: { inventory: string; symbols: string };
+  genome: {
+    symbolsTotal: number;
+    dependenciesTotal: number;
+    parseStatus: { parsed: number; unsupported: number; failed: number };
+    languages: Array<{ name: string; files: number; parsed: number; unsupported: number; failed: number; symbols: number; dependencies: number }>;
+  };
 }
 
 interface StatusData {
@@ -53,6 +59,11 @@ interface StatusData {
   inventory: { files: number };
   indexing: { symbolIndex: string };
   warnings: string[];
+  genome: {
+    symbols: number;
+    dependencies: { total: number };
+    parseStatus: { parsed: number; unsupported: number; failed: number };
+  };
 }
 
 interface DoctorData {
@@ -108,7 +119,8 @@ describe('Whaleum CLI integration', () => {
     expect(envelope.data.structure.testDirectories).toContain('tests');
     expect(envelope.data.frameworks.map((framework) => framework.name)).toContain('React');
     expect(envelope.data.analysis.inventory).toBe('complete');
-    expect(envelope.data.analysis.symbols).toBe('not-implemented');
+    expect(envelope.data.analysis.symbols).toBe('syntax');
+    expect(envelope.data.genome.symbolsTotal).toBeGreaterThanOrEqual(0);
   });
 
   it('finds the project when invoked from a subdirectory', async () => {
@@ -128,9 +140,10 @@ describe('Whaleum CLI integration', () => {
     });
     expect(result.code).toBe(0);
     const envelope = parseJson<Envelope<StatusData>>(result.stdout);
-    expect(envelope.data.database.schemaVersion).toBe(2);
+    expect(envelope.data.database.schemaVersion).toBe(3);
     expect(envelope.data.database.integrity).toEqual(['ok']);
-    expect(envelope.data.indexing.symbolIndex).toBe('not-implemented');
+    expect(envelope.data.indexing.symbolIndex).toBe('syntax');
+    expect(envelope.data.genome.symbols).toBeGreaterThanOrEqual(0);
   });
 
   it('passes project diagnostics', async () => {

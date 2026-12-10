@@ -17,6 +17,9 @@ import { EventRepository } from '../database/repositories/events.js';
 import { FileRepository } from '../database/repositories/files.js';
 import { IndexingJobRepository } from '../database/repositories/indexing-jobs.js';
 import { ProjectRepository } from '../database/repositories/projects.js';
+import { DependencyRepository } from '../database/repositories/dependencies.js';
+import { ParseStateRepository } from '../database/repositories/parse-state.js';
+import { SymbolRepository } from '../database/repositories/symbols.js';
 import { NotInitializedError } from '../shared/errors.js';
 import { pathExists } from '../shared/utils/fs.js';
 
@@ -25,6 +28,9 @@ export interface ProjectRepositories {
   files: FileRepository;
   events: EventRepository;
   indexingJobs: IndexingJobRepository;
+  symbols: SymbolRepository;
+  dependencies: DependencyRepository;
+  parseStates: ParseStateRepository;
 }
 
 export interface ProjectContext {
@@ -96,6 +102,9 @@ export async function openProjectContext(
     files: new FileRepository(database),
     events: new EventRepository(database),
     indexingJobs: new IndexingJobRepository(database),
+    symbols: new SymbolRepository(database),
+    dependencies: new DependencyRepository(database),
+    parseStates: new ParseStateRepository(database),
   };
 
   return {

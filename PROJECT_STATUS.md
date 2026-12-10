@@ -1,9 +1,9 @@
 # Whaleum Project Status
 
-**Last updated:** 2026-12-09
-**Version:** 0.1.0
-**Current phase:** Phase 1 complete — Project Genome (inventory) and CLI foundation
-**Next phase:** Phase 2 — Project Genome (symbols, imports, dependency graph, incremental indexing)
+**Last updated:** 2026-12-10
+**Version:** 0.2.0
+**Current phase:** Phase 2 complete — Project Genome (symbols, imports, dependency graph, incremental indexing)
+**Next phase:** Phase 3 — Impact Engine (call graph, cycle detection, coupling, affected tests)
 
 This document reflects the actual state of the implementation. It must be updated whenever
 a phase completes or a significant capability changes.
@@ -39,20 +39,44 @@ a phase completes or a significant capability changes.
 - `whaleum doctor`: environment, configuration, data directory, database integrity/schema,
   parser availability and automation status.
 - `whaleum config show|validate|edit|reset`.
-- Tests: 25 passing (5 test files), including CLI integration against the built binary.
+- Tests: 26 passing (5 test files), including CLI integration against the built binary.
 - Git repository initialized with a baseline commit; pushed to the private GitHub
   repository `Tavexis/whaleum`. A private push should follow each completed version/phase.
 
+### Phase 2 — Project Genome (symbols, imports, dependency graph, incremental indexing) ✅
+
+- Tree-sitter WASM integration via `web-tree-sitter@0.20.8` + `tree-sitter-wasms@0.1.13`.
+- Nine language grammars with deterministic symbol and import extraction:
+  TypeScript, TSX, JavaScript, Python, Go, Rust, Java, C, C++.
+- Symbol extraction: functions, methods, classes, interfaces, structs, unions, enums,
+  types, traits, impls, modules, namespaces, variables with qualified names, signatures,
+  1-based locations, export evidence.
+- Import/export/include/use/require extraction with deterministic resolution:
+  Node/ECMAScript (package.json, workspace packages, bare specifiers, relative paths),
+  Python (relative/absolute imports, stdlib), Go (go.mod module path, package directories),
+  Rust (crate/self/super paths, std/core/alloc), Java (import declarations, classpath),
+  C/C++ (quoted vs angle-bracket includes).
+- Database schema (migration 003): `symbols`, `dependencies`, `file_parse_state` tables
+  with indexes for efficient queries.
+- Incremental indexing (`whaleum index`): content-hash based change detection, retry
+  failed parses, clean removed files, `file_parse_state` tracks parser version and syntax errors.
+- Full rebuild (`whaleum reindex`): clears and reparses all files.
+- New CLI commands: `map`, `symbols`, `dependencies`, `index`, `reindex` (registered, no placeholders).
+- Updated reporting: `inspect`, `status`, `doctor` report honest parse/symbol/dependency coverage,
+  parser availability, and counts.
+- Limitations declared per language (syntax-level only: no call graphs, references, type resolution).
+
 ## Active tasks
 
-- (none) — preparing Phase 2 design and planner review.
+- (none) — Phase 2 complete.
 
 ## Pending tasks
 
-1. Planner review of Phase 0/1 code, tests and documentation; address findings.
-2. Phase 2: Tree-sitter integration and language adapters for symbol/import extraction.
-3. Phase 2: symbol, location and dependency-edge persistence; graph queries.
-4. Phase 2: incremental indexing, filesystem change detection and index consistency checks.
+1. Phase 3: Call graph extraction, cycle detection, coupling analysis, affected-test discovery.
+2. Phase 3: Metric collection, baselines, anomaly detection, trends and rules.
+3. Phase 4: Experiments, profiling, benchmarking, optimization findings.
+4. Phase 5: Filesystem monitoring, automation execution, approvals and logs.
+5. Phase 6: Interactive TUI, dashboard and navigation.
 
 ## Known defects
 
@@ -68,38 +92,44 @@ a phase completes or a significant capability changes.
 | Database in `$WHALEUM_DATA_DIR/projects/<projectId>/whaleum.db` | Separates generated data from source; deterministic id `sha256(realpath(root))[0..16]`.                                                                                                       |
 | No placeholder commands                                         | Unimplemented systems must not appear as usable commands.                                                                                                                                     |
 | Inventory-only analysis in Phase 1                              | Avoids claiming semantic understanding before parsers exist. Capabilities are declared per language.                                                                                          |
+| Syntax-level analysis in Phase 2                                | Deterministic AST-based symbol/import extraction without type resolution; honest about limitations.                                                                                           |
 | Tests run against built `dist/cli.js`                           | Verifies the actual shipped artifact, including bundling and shebang.                                                                                                                         |
+| `web-tree-sitter` externalized in tsup                          | Avoids bundling Emscripten runtime; wasm files loaded from `tree-sitter-wasms` package at runtime.                                                                                            |
 
 ## Test results
 
-Last full run: 2026-12-09
+Last full run: 2026-12-10
 
 ```
 pnpm typecheck   PASS
 pnpm lint        PASS
-pnpm test        PASS — 5 files, 25 tests
-pnpm build       PASS — dist/cli.js (119.35 KB)
+pnpm test        PASS — 5 files, 26 tests
+pnpm build       PASS — dist/cli.js (218.14 KB)
 ```
 
 Coverage areas: configuration schema validation, migration application/checksums/foreign
 keys, path classification, language detection, walker ignore/symlink/size rules, CLI
 lifecycle (init/inspect/status/doctor/config), Git integration, error envelopes and exit
-codes.
+codes, symbol/import extraction, deterministic resolution, incremental/full indexing.
 
 ## Supported languages
 
-Registered adapters (inventory detection only — no parsing yet):
+Registered adapters with syntax-level analysis (Tree-sitter):
 
-TypeScript, JavaScript, Python, Rust, Go, C, C++, Java, HTML, CSS, JSON, YAML, TOML,
-Markdown, Shell.
+TypeScript (.ts, .mts, .cts), TSX (.tsx), JavaScript (.js, .jsx, .mjs, .cjs),
+Python (.py, .pyi), Go (.go), Rust (.rs), Java (.java), C (.c, .h), C++ (.cc, .cpp, .cxx, .hpp, .hxx, .hh).
 
-Each adapter declares `parserAvailable: false`, `analysisLevel: 'inventory-only'` and
-explicit limitations. There is no Tree-sitter integration yet.
+Each adapter declares `parserAvailable: true`, `analysisLevel: 'syntax'`, `parser: 'tree-sitter-wasm'`,
+and explicit limitations (no call graphs, no type resolution, etc.).
+
+Inventory-only adapters (no parsing):
+
+HTML, CSS, JSON, YAML, TOML, Markdown, Shell.
 
 ## Unsupported capabilities
 
-- Symbol, import, export, reference and call extraction.
-- Dependency graph construction and queries (`map`, `symbols`, `dependencies`).
+- Call graph construction and queries.
+- Reference graphs, type-aware resolution, and semantic analysis.
 - Impact analysis, cycle detection, coupling analysis and affected-test discovery.
 - Metric collection, baselines, anomaly detection, trends and rules.
 - Experiments, profiling, benchmarking and optimization findings.
@@ -111,6 +141,7 @@ explicit limitations. There is no Tree-sitter integration yet.
 ## Performance observations
 
 - Initial scan of the bundled test fixture (8 files) completes in ~10–25 ms.
+- Full reindex of the Whaleum codebase (75 files, 343 KiB) completes in ~200–400 ms.
 - No large-repository benchmarks have been performed yet. Benchmarks and documented
   hardware/repository characteristics are required before making performance claims.
 - Database uses WAL and batched transactions; no performance tuning has been validated at
@@ -122,3 +153,4 @@ explicit limitations. There is no Tree-sitter integration yet.
   reported by `doctor` and command error paths.
 - `init` rolls back generated configuration if initialization fails.
 - Configuration writes are atomic (temp file + rename).
+- Incremental indexing uses content hashes; failed parses are retried; removed files clean all derived data.

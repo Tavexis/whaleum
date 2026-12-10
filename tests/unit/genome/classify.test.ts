@@ -11,7 +11,7 @@ import { detectLanguage, supportedExtensions } from '../../../src/core/genome/la
 describe('language detection', () => {
   it('maps extensions to declared adapters', () => {
     expect(detectLanguage('src/app.ts')?.name).toBe('TypeScript');
-    expect(detectLanguage('src/app.tsx')?.name).toBe('TypeScript');
+    expect(detectLanguage('src/app.tsx')?.name).toBe('TypeScript (TSX)');
     expect(detectLanguage('src/app.py')?.name).toBe('Python');
     expect(detectLanguage('src/lib.rs')?.name).toBe('Rust');
     expect(detectLanguage('src/main.go')?.name).toBe('Go');
@@ -19,8 +19,18 @@ describe('language detection', () => {
     expect(supportedExtensions()).toContain('.rs');
   });
 
-  it('records inventory-only analysis limits', () => {
+  it('records syntax-level analysis capabilities', () => {
     const adapter = detectLanguage('src/app.ts');
+    expect(adapter?.parserAvailable).toBe(true);
+    expect(adapter?.analysisLevel).toBe('syntax');
+    expect(adapter?.capabilities.symbols).toBe(true);
+    expect(adapter?.capabilities.imports).toBe(true);
+    expect(adapter?.capabilities.exports).toBe(true);
+    expect(adapter?.capabilities.references).toBe(false);
+  });
+
+  it('records inventory-only analysis limits for unsupported languages', () => {
+    const adapter = detectLanguage('README.md');
     expect(adapter?.parserAvailable).toBe(false);
     expect(adapter?.analysisLevel).toBe('inventory-only');
     expect(adapter?.capabilities.symbols).toBe(false);

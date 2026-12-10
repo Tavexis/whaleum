@@ -9,9 +9,61 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Planned
 
-- Phase 2: Project Genome — Tree-sitter adapters, symbol extraction, import/export extraction,
-  relationship graph persistence, incremental indexing.
+- Phase 3: Impact Engine — call graph extraction, cycle detection, coupling analysis, affected-test discovery.
+- Phase 3: Metric collection, baselines, anomaly detection, trends and rules.
 - Documentation for each architecture subsystem will be updated as implementation lands.
+
+## [0.2.0] — 2026-12-10
+
+Phase 2: Project Genome — symbol extraction, import/export extraction, dependency graph,
+incremental indexing.
+
+### Added
+
+- Tree-sitter WASM integration via `web-tree-sitter@0.20.8` + `tree-sitter-wasms@0.1.13`.
+- Nine language grammars with deterministic symbol and import extraction:
+  TypeScript, TSX, JavaScript, Python, Go, Rust, Java, C, C++.
+- Symbol extraction: functions, methods, classes, interfaces, structs, unions, enums,
+  types, traits, impls, modules, namespaces, variables with qualified names, signatures,
+  1-based locations, export evidence.
+- Import/export/include/use/require extraction with deterministic resolution:
+  Node/ECMAScript (package.json, workspace packages, bare specifiers, relative paths),
+  Python (relative/absolute imports, stdlib), Go (go.mod module path, package directories),
+  Rust (crate/self/super paths, std/core/alloc), Java (import declarations, classpath),
+  C/C++ (quoted vs angle-bracket includes).
+- Database migration 003: `symbols`, `dependencies`, `file_parse_state` tables
+  with indexes for efficient queries.
+- Incremental indexing (`whaleum index`): content-hash based change detection, retry
+  failed parses, clean removed files, `file_parse_state` tracks parser version and syntax errors.
+- Full rebuild (`whaleum reindex`): clears and reparses all files.
+- New CLI commands: `map`, `symbols`, `dependencies`, `index`, `reindex` (registered, no placeholders).
+- Shared genome vocabulary: `SYMBOL_KINDS`, `DEPENDENCY_KINDS`, `DEPENDENCY_RESOLUTIONS`, `PARSE_STATUSES`.
+- Parser runtime availability check with detailed diagnostics (`whaleum doctor`).
+- Updated language adapters: syntax-level capabilities declared for 9 languages,
+  explicit limitations documented per language.
+- Updated reporting: `inspect`, `status`, `doctor` report honest parse/symbol/dependency coverage,
+  parser availability, and counts.
+- Tests: 26 tests covering symbol/import extraction, deterministic resolution, incremental/full indexing.
+
+### Changed
+
+- `whaleum init` now performs full semantic index after inventory scan; degrades to inventory-only
+  with a warning if parser runtime is unavailable.
+- `whaleum inspect` shows genome index summary (symbols, dependencies, parse status by language).
+- `whaleum status` shows genome totals, dependency resolution breakdown, parse status counts.
+- `whaleum doctor` validates parser runtime and all nine grammar wasm files.
+- Database schema version incremented to 3 (migration 003).
+- `web-tree-sitter` externalized in tsup config to avoid bundling Emscripten runtime.
+
+### Known limitations
+
+- Syntax-level analysis only: call graphs, reference graphs, and type-aware resolution are not implemented.
+- tsconfig path aliases, project references, virtual environments, Cargo dependencies,
+  classpath archives, and preprocessor conditionals are not evaluated.
+- No impact, intelligence, experiment, optimization, automation or TUI features.
+- Only the commands listed above are registered. Commands for unimplemented systems are
+  deliberately absent.
+- Linux is the primary supported platform.
 
 ## [0.1.0] — 2026-12-09
 
@@ -59,5 +111,6 @@ Phase 0 and Phase 1. First working foundation.
   deliberately absent.
 - Linux is the primary supported platform.
 
-[Unreleased]: https://example.invalid/whaleum/compare/v0.1.0...HEAD
+[Unreleased]: https://example.invalid/whaleum/compare/v0.2.0...HEAD
+[0.2.0]: https://example.invalid/whaleum/releases/tag/v0.2.0
 [0.1.0]: https://example.invalid/whaleum/releases/tag/v0.1.0

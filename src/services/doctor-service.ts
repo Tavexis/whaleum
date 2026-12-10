@@ -15,6 +15,7 @@ import { readProjectConfigIfExists, readUserConfig } from '../core/configuration
 import type { ProjectConfig } from '../core/configuration/schema.js';
 import { probeGit } from '../core/git/probe.js';
 import { LANGUAGE_ADAPTERS } from '../core/genome/languages.js';
+import { getParserRuntimeStatus } from '../core/genome/parsing/runtime.js';
 import { WhaleumDatabase } from '../database/connection.js';
 import { MIGRATIONS } from '../database/migrations/index.js';
 import { MINIMUM_NODE_VERSION } from '../shared/constants.js';
@@ -236,13 +237,18 @@ export async function runDoctor(options: DoctorOptions = {}): Promise<DoctorResu
       }
     }
 
+    const parserStatus = getParserRuntimeStatus();
+    const availableParsers = parserStatus.grammars.filter((g) => g.available).length;
+    const syntaxLanguages = LANGUAGE_ADAPTERS.filter((a) => a.analysisLevel === 'syntax').length;
+    
     add(
       'symbol-parsers',
       'Symbol parsers',
-      'info',
-      LANGUAGE_ADAPTERS.every((adapter) => !adapter.parserAvailable)
-        ? 'No Tree-sitter parsers are installed; inventory analysis only.'
-        : 'At least one language parser is available.',
+      parserStatus.available ? 'pass' : availableParsers > 0 ? 'warn' : 'info',
+      parserStatus.available
+        ? `Tree-sitter runtime (${parserStatus.runtimeVersion}) and all ${syntaxLanguages} syntax grammars are available.`
+        : parserStatus.reason ?? 'Parser runtime is not fully available.',
+      parserStatus,
     );
     add(
       'automation',

@@ -2,10 +2,15 @@ import { Command, CommanderError } from 'commander';
 
 import { VERSION } from '../shared/version.js';
 import { registerConfigCommand } from './commands/config.js';
+import { registerDependenciesCommand } from './commands/dependencies.js';
 import { registerDoctorCommand } from './commands/doctor.js';
+import { registerIndexCommand } from './commands/index.js';
 import { registerInitCommand } from './commands/init.js';
 import { registerInspectCommand } from './commands/inspect.js';
+import { registerMapCommand } from './commands/map.js';
+import { registerReindexCommand } from './commands/reindex.js';
 import { registerStatusCommand } from './commands/status.js';
+import { registerSymbolsCommand } from './commands/symbols.js';
 import { registerVersionCommand } from './commands/version.js';
 
 export function createProgram(): Command {
@@ -23,6 +28,11 @@ export function createProgram(): Command {
   registerDoctorCommand(program);
   registerConfigCommand(program);
   registerVersionCommand(program);
+  registerMapCommand(program);
+  registerSymbolsCommand(program);
+  registerDependenciesCommand(program);
+  registerIndexCommand(program);
+  registerReindexCommand(program);
 
   return program;
 }

@@ -1,6 +1,6 @@
 {
   "name": "whaleum",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Local-first, deterministic developer intelligence environment.",
   "license": "MIT",
   "type": "module",
@@ -39,6 +39,8 @@
     "commander": "^15.1.0",
     "ignore": "^7.0.17",
     "pino": "^10.4.0",
+    "tree-sitter-wasms": "^0.1.13",
+    "web-tree-sitter": "0.20.8",
     "zod": "^4.6.7"
   },
   "devDependencies": {

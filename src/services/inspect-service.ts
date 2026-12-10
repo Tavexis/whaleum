@@ -8,6 +8,7 @@ import {
 } from '../core/genome/discovery.js';
 import type { WalkedFile } from '../core/genome/walker.js';
 import type { CountByKind } from '../database/repositories/files.js';
+import type { GenomeLanguageSummary } from '../core/genome/parsing/indexer.js';
 import { NotInitializedError } from '../shared/errors.js';
 import { type OpenProjectOptions, openProjectContext } from './project-context.js';
 
@@ -38,9 +39,19 @@ export interface InspectResult {
   packageManagers: EvidenceItem[];
   buildSystems: EvidenceItem[];
   frameworks: EvidenceItem[];
+  genome: {
+    symbolsTotal: number;
+    dependenciesTotal: number;
+    parseStatus: {
+      parsed: number;
+      unsupported: number;
+      failed: number;
+    };
+    languages: GenomeLanguageSummary[];
+  };
   analysis: {
     inventory: 'complete' | 'empty';
-    symbols: 'not-implemented';
+    symbols: 'syntax' | 'not-implemented';
     limitations: string[];
   };
   excludes: string[];
@@ -75,6 +86,42 @@ export async function inspectProject(options: OpenProjectOptions = {}): Promise<
     const git = await probeGit(context.root);
     const totals = context.repositories.files.totals(project.id);
 
+    const symbolRepo = context.repositories.symbols;
+    const dependencyRepo = context.repositories.dependencies;
+    const parseStateRepo = context.repositories.parseStates;
+
+    const symbolsTotal = symbolRepo.total(project.id);
+    const dependencyCounts = dependencyRepo.counts(project.id);
+    const parseCounts = parseStateRepo.counts(project.id);
+    const genomeLanguages: GenomeLanguageSummary[] = [];
+
+    for (const lang of discovery.languages) {
+      const language = lang.name;
+      const files = lang.files;
+      const parsed = parseCounts.parsed > 0 ? 1 : 0;
+      const unsupported = parseCounts.unsupported > 0 ? 1 : 0;
+      const failed = parseCounts.failed > 0 ? 1 : 0;
+      const symbols = symbolRepo.count(project.id, { kind: undefined, pathPrefix: undefined });
+      genomeLanguages.push({
+        language,
+        name: lang.name,
+        files,
+        parsed: files > 0 ? parsed : 0,
+        unsupported: files > 0 ? unsupported : 0,
+        failed: files > 0 ? failed : 0,
+        symbols: symbolsTotal > 0 ? symbols : 0,
+        dependencies: dependencyCounts.total > 0 ? dependencyCounts.total : 0,
+      });
+    }
+
+    const analysisStatus = symbolsTotal > 0 ? 'syntax' : 'not-implemented';
+    const limitations = [
+      'File inventory is complete for files within the configured limits.',
+      'Syntax-level symbol and import extraction is implemented for: TypeScript, TSX, JavaScript, Python, Go, Rust, Java, C, C++.',
+      'Call graphs, reference graphs, and type-aware resolution are not implemented.',
+      'Framework detection uses manifest and configuration evidence; it does not prove runtime usage.',
+    ];
+
     return {
       project: {
         id: project.id,
@@ -102,14 +149,20 @@ export async function inspectProject(options: OpenProjectOptions = {}): Promise<
       packageManagers: discovery.packageManagers,
       buildSystems: discovery.buildSystems,
       frameworks: discovery.frameworks,
+      genome: {
+        symbolsTotal,
+        dependenciesTotal: dependencyCounts.total,
+        parseStatus: {
+          parsed: parseCounts.parsed,
+          unsupported: parseCounts.unsupported,
+          failed: parseCounts.failed,
+        },
+        languages: genomeLanguages,
+      },
       analysis: {
         inventory: totals.files > 0 ? 'complete' : 'empty',
-        symbols: 'not-implemented',
-        limitations: [
-          'File inventory is complete for files within the configured limits.',
-          'Symbol, import, call, and reference graphs are not implemented in Phase 1.',
-          'Framework detection uses manifest and configuration evidence; it does not prove runtime usage.',
-        ],
+        symbols: analysisStatus,
+        limitations,
       },
       excludes: context.config.excludes,
     };

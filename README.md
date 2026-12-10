@@ -8,10 +8,11 @@ Whaleum contains **no AI**. There are no large language models, embeddings, vect
 chatbots, generative features or external inference services. Every result is derived from
 project data and reproducible computation, and every finding is expected to be explainable.
 
-> **Status: Phase 1 complete (foundation + CLI + project initialization).**
-> Whaleum currently performs inventory analysis only: it identifies files, languages,
-> manifests, package managers, build systems and frameworks. Symbol extraction, dependency
-> graphs, impact analysis, metrics, experiments and the TUI are **not implemented yet**.
+> **Status: Phase 2 complete (Project Genome: symbols, imports, dependency graph, incremental indexing).**
+> Whaleum performs syntax-level analysis for TypeScript, TSX, JavaScript, Python, Go, Rust, Java, C, C++:
+> it extracts symbols (functions, classes, methods, interfaces, types, etc.) and imports/exports/includes,
+> builds a dependency graph with deterministic resolution, and supports incremental reindexing.
+> Impact analysis, metrics, experiments, automation and the TUI are **not implemented yet**.
 > See [PROJECT_STATUS.md](PROJECT_STATUS.md) and [docs/limitations.md](docs/limitations.md).
 
 ## Why Whaleum is different

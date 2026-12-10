@@ -46,9 +46,44 @@ function render(result: InitializeProjectResult, output: Output): void {
     );
   }
 
-  if (result.scan.warnings.length > 0) {
+  if (result.genome !== null) {
+    output.section('Genome index');
+    output.keyValue([
+      ['Mode', result.genome.mode],
+      ['Files parsed', String(result.genome.filesParsed)],
+      ['Files unchanged', String(result.genome.filesUnchanged)],
+      ['Files unsupported', String(result.genome.filesUnsupported)],
+      ['Files failed', String(result.genome.filesFailed)],
+      ['Symbols indexed', String(result.genome.symbolsIndexed)],
+      ['Dependencies indexed', String(result.genome.dependenciesIndexed)],
+      ['Duration', formatDuration(result.genome.durationMs)],
+    ]);
+    if (result.genome.languages.length > 0) {
+      output.table(
+        ['Language', 'Files', 'Parsed', 'Unsupported', 'Failed', 'Symbols', 'Dependencies'],
+        result.genome.languages.map((lang) => [
+          lang.name,
+          lang.files,
+          lang.parsed,
+          lang.unsupported,
+          lang.failed,
+          lang.symbols,
+          lang.dependencies,
+        ]),
+      );
+    }
+  }
+
+  const allWarnings = [...result.scan.warnings];
+  if (result.genomeWarning !== null) {
+    allWarnings.push(result.genomeWarning);
+  }
+  if (result.genome?.warnings.length) {
+    allWarnings.push(...result.genome.warnings);
+  }
+  if (allWarnings.length > 0) {
     output.section('Limitations');
-    output.bullets(result.scan.warnings);
+    output.bullets(allWarnings);
   }
 
   if (result.scan.errors > 0) {
