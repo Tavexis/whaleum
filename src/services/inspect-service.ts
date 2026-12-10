@@ -95,22 +95,43 @@ export async function inspectProject(options: OpenProjectOptions = {}): Promise<
     const parseCounts = parseStateRepo.counts(project.id);
     const genomeLanguages: GenomeLanguageSummary[] = [];
 
+    // Get parse states to know per-language parsed/unsupported/failed counts
+    const states = parseStateRepo.list(project.id);
+    const parseByLang = new Map<string, { parsed: number; unsupported: number; failed: number }>();
+    for (const state of states) {
+      const entry = parseByLang.get(state.language) ?? { parsed: 0, unsupported: 0, failed: 0 };
+      if (state.status === 'parsed') entry.parsed += 1;
+      else if (state.status === 'unsupported') entry.unsupported += 1;
+      else if (state.status === 'failed') entry.failed += 1;
+      parseByLang.set(state.language, entry);
+    }
+
+    // Get symbols and dependencies per language
+    const allSymbols = symbolRepo.list(project.id, { limit: 10000 });
+    const allDeps = dependencyRepo.list(project.id, { limit: 10000 });
+    const symbolsByLang = new Map<string, number>();
+    const depsByLang = new Map<string, number>();
+    for (const sym of allSymbols) {
+      symbolsByLang.set(sym.language, (symbolsByLang.get(sym.language) ?? 0) + 1);
+    }
+    for (const dep of allDeps) {
+      depsByLang.set(dep.language, (depsByLang.get(dep.language) ?? 0) + 1);
+    }
+
     for (const lang of discovery.languages) {
-      const language = lang.name;
+      const languageId = lang.id;
+      const languageName = lang.name;
       const files = lang.files;
-      const parsed = parseCounts.parsed > 0 ? 1 : 0;
-      const unsupported = parseCounts.unsupported > 0 ? 1 : 0;
-      const failed = parseCounts.failed > 0 ? 1 : 0;
-      const symbols = symbolRepo.count(project.id, { kind: undefined, pathPrefix: undefined });
+      const parseEntry = parseByLang.get(languageId) ?? { parsed: 0, unsupported: 0, failed: 0 };
       genomeLanguages.push({
-        language,
-        name: lang.name,
+        language: languageId,
+        name: languageName,
         files,
-        parsed: files > 0 ? parsed : 0,
-        unsupported: files > 0 ? unsupported : 0,
-        failed: files > 0 ? failed : 0,
-        symbols: symbolsTotal > 0 ? symbols : 0,
-        dependencies: dependencyCounts.total > 0 ? dependencyCounts.total : 0,
+        parsed: parseEntry.parsed,
+        unsupported: parseEntry.unsupported,
+        failed: parseEntry.failed,
+        symbols: symbolsByLang.get(languageId) ?? 0,
+        dependencies: depsByLang.get(languageId) ?? 0,
       });
     }
 
