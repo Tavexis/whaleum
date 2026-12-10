@@ -51,27 +51,10 @@ function render(result: InitializeProjectResult, output: Output): void {
     output.keyValue([
       ['Mode', result.genome.mode],
       ['Files parsed', String(result.genome.filesParsed)],
-      ['Files unchanged', String(result.genome.filesUnchanged)],
-      ['Files unsupported', String(result.genome.filesUnsupported)],
-      ['Files failed', String(result.genome.filesFailed)],
       ['Symbols indexed', String(result.genome.symbolsIndexed)],
       ['Dependencies indexed', String(result.genome.dependenciesIndexed)],
       ['Duration', formatDuration(result.genome.durationMs)],
     ]);
-    if (result.genome.languages.length > 0) {
-      output.table(
-        ['Language', 'Files', 'Parsed', 'Unsupported', 'Failed', 'Symbols', 'Dependencies'],
-        result.genome.languages.map((lang) => [
-          lang.name,
-          lang.files,
-          lang.parsed,
-          lang.unsupported,
-          lang.failed,
-          lang.symbols,
-          lang.dependencies,
-        ]),
-      );
-    }
   }
 
   const allWarnings = [...result.scan.warnings];
@@ -91,6 +74,20 @@ function render(result: InitializeProjectResult, output: Output): void {
   }
   output.write();
   output.success(`Run 'whaleum inspect' to review the project.`);
+  
+  output.section('Available commands');
+  output.bullets([
+    'inspect  - show project structure, inventory, and genome summary',
+    'status   - show index state, database health, and recent events',
+    'doctor   - diagnose environment, configuration, and database',
+    'map      - project structure, language breakdown, genome index',
+    'symbols  - symbol index summary and language breakdown',
+    'dependencies - dependency graph summary and language breakdown',
+    'index    - incrementally update genome index (changed files)',
+    'reindex  - fully rebuild genome index from scratch',
+    'config   - show|validate|edit|reset configuration',
+    'version  - print version and runtime info',
+  ]);
 }
 
 export function registerInitCommand(program: Command): void {
